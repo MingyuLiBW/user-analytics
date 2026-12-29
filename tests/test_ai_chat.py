@@ -304,7 +304,7 @@ def test_native_page_without_data_or_api_key(source, monkeypatch):
         raise ModelClientError("missing_api_key")
     monkeypatch.setattr(ai_data_analyst, "create_server_client", missing)
     at = _app().run()
-    at.sidebar.radio[0].set_value("AI Data Analyst").run()
+    at.sidebar.button(key="nav_ai_analyst").click().run()
     assert not at.exception
     assert any("Upload a CSV" in box.value for box in at.info)
     at.session_state["uploaded_dataframe"] = source
@@ -313,7 +313,7 @@ def test_native_page_without_data_or_api_key(source, monkeypatch):
     at.run()
     assert not at.exception and any("DeepSeek is not configured" in box.value for box in at.info)
     assert at.chat_input[0].disabled
-    at.sidebar.radio[0].set_value("Data Quality").run()
+    at.sidebar.button(key="nav_data_quality").click().run()
     assert not at.exception
     assert any("Data Quality" in title.value for title in at.title)
 
@@ -325,15 +325,15 @@ def test_native_chat_reruns_and_navigation_keep_history_and_render_chart(source,
     at.session_state["uploaded_dataframe"] = source
     at.session_state["uploaded_dataset_id"] = "native"
     at.session_state["uploaded_filename"] = "example.csv"
-    at.sidebar.radio[0].set_value("AI Data Analyst").run()
+    at.sidebar.button(key="nav_ai_analyst").click().run()
     at.chat_input[0].set_value("Correlation of spend and visits").run()
     assert not at.exception
     assert any("Native chat result." in item.value for item in at.markdown)
     assert len(at.get("plotly_chart")) == 1
     assert len(at.dataframe) >= 2
     at.run()
-    at.sidebar.radio[0].set_value("EDA").run()
-    at.sidebar.radio[0].set_value("AI Data Analyst").run()
+    at.sidebar.button(key="nav_data_explorer").click().run()
+    at.sidebar.button(key="nav_ai_analyst").click().run()
     assert not at.exception and len(fake.requests) == 2
     assert len(at.session_state[CHAT_STATE_KEY].turns) == 1
     next(button for button in at.button if button.label == "Clear conversation").click().run()

@@ -1,5 +1,8 @@
+from pathlib import Path
+
 import pandas as pd
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from user_analytics.data.loader import MAX_UPLOAD_SIZE_BYTES, CSVLoadError
 from user_analytics.ui.upload_state import clear_uploaded_data, sync_uploaded_data
@@ -106,3 +109,32 @@ def test_consecutive_uploads_leave_only_the_latest_data_in_session_state():
 
     assert state["uploaded_dataframe"]["name"].tolist() == ["C"]
     assert state["uploaded_filename"] == "c.csv"
+
+def test_sidebar_navigation_keeps_page_ids_and_updates_dataset_status():
+    app = AppTest.from_file(str(Path(__file__).parents[1] / "app.py")).run()
+
+    def sidebar_html():
+        return "\n".join(item.proto.body for item in app.sidebar.get("html"))
+
+    assert not app.exception
+    assert [button.label for button in app.sidebar.button] == [
+        "Overview", "Data Quality", "Data Explorer", "Segmentation", "AI Analyst",
+    ]
+    assert app.session_state["dashboard_page"] == "Home"
+    assert "No dataset" in sidebar_html()
+    app.session_state["uploaded_dataframe"] = pd.DataFrame({"spend": [12, 23, 34]})
+    app.session_state["uploaded_filename"] = "synthetic.csv"
+
+    app.sidebar.button(key="nav_data_explorer").click().run()
+    assert not app.exception
+    assert app.session_state["dashboard_page"] == "EDA"
+    assert "Current page: Data Explorer" in sidebar_html()
+    assert "Dataset loaded" in sidebar_html()
+    assert "3 records" in sidebar_html()
+
+    app.sidebar.button(key="nav_overview").click().run()
+    assert len(app.session_state["uploaded_dataframe"]) == 3
+    next(button for button in app.button if button.label == "Clear uploaded data").click().run()
+    assert not app.exception
+    assert "No dataset" in sidebar_html()
+    assert "3 records" not in sidebar_html()

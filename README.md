@@ -44,7 +44,7 @@ The AI Analyst recognizes field names and common aliases in both languages. A re
 
 ## Quick Start
 
-Use Python 3.10 or 3.11. From the repository root on Windows PowerShell:
+Use Python 3.10, 3.11, or 3.12. From the repository root on Windows PowerShell:
 
 ```powershell
 py -3.10 -m venv .venv
@@ -97,7 +97,7 @@ The six tools cover dataset schema, data quality, descriptive statistics, correl
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The current suite passes **348 offline tests** on Python 3.10. Tests use fake model responses and Streamlit AppTest and do not require an API key.
+The current suite passes **349 offline tests** on Python 3.10. Tests use fake model responses and Streamlit AppTest and do not require an API key.
 
 - [Agent architecture](docs/agent-architecture.md)
 - [Developer guide](docs/developer-guide.md)

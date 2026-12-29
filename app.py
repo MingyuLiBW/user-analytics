@@ -7,6 +7,7 @@ import streamlit as st
 from user_analytics.config import APP_ICON, APP_TITLE, PAGE_LAYOUT
 from user_analytics.data.loader import CSVLoadError
 from user_analytics.ui.pages import ai_data_analyst, customer_segmentation, data_quality, eda
+from user_analytics.ui.sidebar import render_navigation, render_sidebar_footer
 from user_analytics.ui.upload_state import clear_uploaded_data, sync_uploaded_data
 
 st.set_page_config(page_title=APP_TITLE, page_icon=APP_ICON, layout=PAGE_LAYOUT)
@@ -26,9 +27,8 @@ def _clear_csv():
     st.session_state["csv_uploader_generation"] = st.session_state.get("csv_uploader_generation", 0) + 1
 
 
-page = st.sidebar.radio(
-    "Page", ["Home", "Data Quality", "EDA", "Customer Segmentation", "AI Data Analyst"], key="dashboard_page",
-)
+sidebar = st.sidebar.container(key="datapilot_sidebar")
+page = render_navigation(sidebar)
 
 if page == "Home":
     st.title("📊 User Analytics Dashboard")
@@ -86,3 +86,5 @@ else:
         dataset_id=st.session_state.get("uploaded_dataset_id"),
         project_directory=Path(__file__).resolve().parent,
     )
+
+render_sidebar_footer(sidebar, st.session_state.uploaded_dataframe)

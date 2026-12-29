@@ -216,7 +216,7 @@ def _app(frame, fake, monkeypatch):
     app.session_state["uploaded_dataframe"] = frame
     app.session_state["uploaded_dataset_id"] = "synthetic-mall"
     app.session_state["uploaded_filename"] = "synthetic_mall.csv"
-    app.sidebar.radio[0].set_value("AI Data Analyst").run()
+    app.sidebar.button(key="nav_ai_analyst").click().run()
     return app
 
 
