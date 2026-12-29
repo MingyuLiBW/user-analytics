@@ -56,6 +56,20 @@ On macOS or Linux, create the environment with `python3.10 -m venv .venv` and us
 
 Open [the local dashboard](http://localhost:8501). The upload page accepts UTF-8 CSV files, including files with a BOM or no header row, up to 50 MB.
 
+## Synthetic Sample Dataset
+
+On **Overview** or **AI Analyst**, select **Load Synthetic Sample Dataset** to use the bundled [sample_customers.csv](assets/sample_data/sample_customers.csv). It contains 200 fictional customer records with the fields `CustomerID`, `Genre`, `Age`, `Annual Income (k$)`, and `Spending Score (1-100)`. Local and cloud installations read the same repository file. Loading it uses the normal CSV validation and session reset logic and makes no model request. You can replace it by uploading your own CSV.
+
+The sample comes from [the DataPilot generator](scripts/generate_sample_customers.py), using fixed seed `81027` and five overlapping population profiles. The generator has no external inputs and does not read `Mall_Customers.csv`. The original CSV remains Git-ignored and is never used as the built-in sample.
+
+Regenerate the bundled CSV from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/generate_sample_customers.py
+```
+
+The generator is intended for demonstration. Age, income and spending have mild relationships and overlapping groups, so the number of generating profiles need not match the best-scoring fitted K.
+
 ## Configure the AI Analyst
 
 Set `DEEPSEEK_API_KEY` in the server environment or create a local `.env` file at the repository root. Environment variables take precedence. The manual analysis pages work without a key.
@@ -97,7 +111,7 @@ The six tools cover dataset schema, data quality, descriptive statistics, correl
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The current suite passes **349 offline tests** on Python 3.10. Tests use fake model responses and Streamlit AppTest and do not require an API key.
+The current suite passes **355 offline tests** on Python 3.10. Tests use fake model responses and Streamlit AppTest and do not require an API key.
 
 - [Agent architecture](docs/agent-architecture.md)
 - [Developer guide](docs/developer-guide.md)

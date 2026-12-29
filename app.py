@@ -7,6 +7,7 @@ import streamlit as st
 from user_analytics.config import APP_ICON, APP_TITLE, PAGE_LAYOUT
 from user_analytics.data.loader import CSVLoadError
 from user_analytics.ui.pages import ai_data_analyst, customer_segmentation, data_quality, eda
+from user_analytics.ui.sample_data import render_sample_button
 from user_analytics.ui.sidebar import render_navigation, render_sidebar_footer
 from user_analytics.ui.upload_state import clear_uploaded_data, sync_uploaded_data
 
@@ -27,6 +28,7 @@ def _clear_csv():
     st.session_state["csv_uploader_generation"] = st.session_state.get("csv_uploader_generation", 0) + 1
 
 
+project_directory = Path(__file__).resolve().parent
 sidebar = st.sidebar.container(key="datapilot_sidebar")
 page = render_navigation(sidebar)
 
@@ -39,6 +41,7 @@ if page == "Home":
     )
     st.success("Welcome! Upload a CSV file to begin exploring your data.")
 
+    render_sample_button(project_directory, key="overview_load_sample")
     uploaded_file = st.file_uploader(
         "Upload a CSV file",
         type=["csv"],
@@ -84,7 +87,7 @@ else:
         st.session_state.uploaded_dataframe,
         filename=st.session_state.get("uploaded_filename"),
         dataset_id=st.session_state.get("uploaded_dataset_id"),
-        project_directory=Path(__file__).resolve().parent,
+        project_directory=project_directory,
     )
 
 render_sidebar_footer(sidebar, st.session_state.uploaded_dataframe)

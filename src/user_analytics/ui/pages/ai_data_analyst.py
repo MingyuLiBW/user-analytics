@@ -8,6 +8,7 @@ import streamlit as st
 
 from user_analytics.agent.client import ModelClientError
 from user_analytics.agent.settings import create_server_client
+from user_analytics.ui.sample_data import render_sample_button
 from user_analytics.ui.ai_results import result_view
 from user_analytics.ui.ai_session import default_shareable_fields, session_for
 from user_analytics.ui.upload_state import CHAT_STATE_KEY
@@ -106,6 +107,8 @@ def render(
     memory_limits=None,
 ):
     st.title("AI Data Analyst")
+    if project_directory is not None:
+        render_sample_button(project_directory, key="ai_load_sample")
     if dataframe is None or dataframe.empty or dataset_id is None:
         st.info("Upload a CSV on the Home page to start an analysis conversation.")
         return

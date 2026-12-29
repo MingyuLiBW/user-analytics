@@ -36,3 +36,6 @@ data/*.xls
 .coverage
 .coverage.*
 htmlcov/
+
+# Commit only the independently generated public sample.
+!/assets/sample_data/sample_customers.csv
