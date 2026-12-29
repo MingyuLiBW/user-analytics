@@ -492,3 +492,41 @@ def summarize_cluster_profiles(
         columns=["Cluster", "Field", "Category", "Count", "Proportion"],
     )
     return ClusterProfileResult(numeric=numeric_profile, categorical=categorical_profile)
+
+
+def make_result_payload(source, selected_columns, n_clusters, random_state):
+    """Preprocess and fit once, returning local diagnostics aligned to the source."""
+    prepared = prepare_clustering_data(source, selected_columns)
+    fitted = fit_kmeans(prepared, n_clusters=n_clusters, random_state=random_state)
+    summary = summarize_clusters(
+        source,
+        fitted.labels,
+        numeric_columns=prepared.numeric_columns,
+    )
+    silhouette = None
+    silhouette_note = None
+    observed_clusters = len(pd.unique(fitted.labels))
+    if observed_clusters < 2 or observed_clusters >= len(prepared.features):
+        silhouette_note = (
+            "Silhouette score requires between 2 and n_samples - 1 distinct fitted clusters."
+        )
+    else:
+        try:
+            silhouette = float(
+                silhouette_score(prepared.features.to_numpy(), fitted.labels.to_numpy())
+            )
+        except (ValueError, TypeError) as error:
+            silhouette_note = str(error)
+    return {
+        "labels": fitted.labels,
+        "centers": fitted.centers,
+        "inertia": fitted.inertia,
+        "summary": summary,
+        "silhouette": silhouette,
+        "silhouette_note": silhouette_note,
+        "sample_count": len(prepared.features),
+        "cluster_count": n_clusters,
+        "feature_names": prepared.feature_names,
+        "sample_indices": prepared.sample_indices,
+        "features": prepared.features.copy(),
+    }

@@ -20,3 +20,19 @@ data/*.xls
 
 # Python packaging metadata
 *.egg-info/
+
+# Local environment variants and private credentials
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local development caches and coverage output
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/

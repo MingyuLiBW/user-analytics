@@ -5,15 +5,13 @@ import hashlib
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from sklearn.metrics import silhouette_score
 
 from user_analytics.analysis.clustering import (
     evaluate_kmeans,
-    fit_kmeans,
+    make_result_payload,
     prepare_clustering_data,
     prepare_pca_data,
     summarize_cluster_profiles,
-    summarize_clusters,
 )
 from user_analytics.analysis.cluster_statistics import analyze_cluster_statistics
 
@@ -53,44 +51,6 @@ def result_matches_current(result, fingerprint, selected_columns, n_clusters, ra
         and result.get("n_clusters") == int(n_clusters)
         and result.get("random_state") == int(random_state)
     )
-
-
-def make_result_payload(source, selected_columns, n_clusters, random_state):
-    """Run the existing preprocessing and clustering API and package display data."""
-    prepared = prepare_clustering_data(source, selected_columns)
-    fitted = fit_kmeans(prepared, n_clusters=n_clusters, random_state=random_state)
-    summary = summarize_clusters(
-        source,
-        fitted.labels,
-        numeric_columns=prepared.numeric_columns,
-    )
-    silhouette = None
-    silhouette_note = None
-    observed_clusters = len(pd.unique(fitted.labels))
-    if observed_clusters < 2 or observed_clusters >= len(prepared.features):
-        silhouette_note = (
-            "Silhouette score requires between 2 and n_samples - 1 distinct fitted clusters."
-        )
-    else:
-        try:
-            silhouette = float(
-                silhouette_score(prepared.features.to_numpy(), fitted.labels.to_numpy())
-            )
-        except (ValueError, TypeError) as error:
-            silhouette_note = str(error)
-    return {
-        "labels": fitted.labels,
-        "centers": fitted.centers,
-        "inertia": fitted.inertia,
-        "summary": summary,
-        "silhouette": silhouette,
-        "silhouette_note": silhouette_note,
-        "sample_count": len(prepared.features),
-        "cluster_count": n_clusters,
-        "feature_names": prepared.feature_names,
-        "sample_indices": prepared.sample_indices,
-        "features": prepared.features.copy(),
-    }
 
 
 def build_cluster_profile_tables(dataframe, labels, selected_columns):

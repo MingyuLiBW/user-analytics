@@ -53,7 +53,7 @@ def test_result_payload_surfaces_silhouette_unavailable_without_losing_fit():
     )
 
     with patch(
-        "user_analytics.ui.pages.customer_segmentation.silhouette_score",
+        "user_analytics.analysis.clustering.silhouette_score",
         side_effect=ValueError("Silhouette is undefined for this result."),
     ):
         payload = make_result_payload(dataframe, ["a", "b"], n_clusters=2, random_state=1)
@@ -121,8 +121,8 @@ def test_collapsed_fitted_clusters_make_silhouette_unavailable_without_scoring()
         inertia=1.0,
     )
 
-    with patch("user_analytics.ui.pages.customer_segmentation.fit_kmeans", return_value=fitted), patch(
-        "user_analytics.ui.pages.customer_segmentation.silhouette_score"
+    with patch("user_analytics.analysis.clustering.fit_kmeans", return_value=fitted), patch(
+        "user_analytics.analysis.clustering.silhouette_score"
     ) as scorer:
         payload = make_result_payload(dataframe, ["a", "b"], n_clusters=2, random_state=7)
 
@@ -137,7 +137,7 @@ def test_silhouette_calculation_failure_keeps_fitted_cluster_result():
     )
 
     with patch(
-        "user_analytics.ui.pages.customer_segmentation.silhouette_score",
+        "user_analytics.analysis.clustering.silhouette_score",
         side_effect=ValueError("Silhouette is undefined for these labels."),
     ):
         payload = make_result_payload(dataframe, ["a", "b"], n_clusters=2, random_state=7)

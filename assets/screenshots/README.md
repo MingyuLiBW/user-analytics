@@ -1,11 +1,11 @@
-# 应用截图
+# Product screenshots
 
-README 使用以下实际应用截图：
-
-- `HomeCSVUpload.png`：Home / CSV Upload
-- `DataQuality.png`：Data Quality
-- `EDA.png`：EDA
-- `CustomerSegmentation.png`：Customer Segmentation 聚类结果与 PCA
-- `ClusterInsights.png`：Cluster Profile 与 Statistical Analysis
-
-所有图片为 PNG 格式，尺寸为 1920 × 928 像素。README 使用相对此目录的图片路径。
+| File | View |
+| --- | --- |
+| [ai-ui.png](ai-ui.png) | AI Data Analyst welcome view and field privacy controls |
+| [ai-conversation.png](ai-conversation.png) | English segmentation request, automatic K selection, and the score table |
+| [HomeCSVUpload.png](HomeCSVUpload.png) | CSV upload and preview |
+| [DataQuality.png](DataQuality.png) | Data quality dashboard |
+| [EDA.png](EDA.png) | Exploratory data analysis |
+| [CustomerSegmentation.png](CustomerSegmentation.png) | K-means results and PCA visualization |
+| [ClusterInsights.png](ClusterInsights.png) | Cluster profiles and exploratory statistical tests |
