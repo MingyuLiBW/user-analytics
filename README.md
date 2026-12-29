@@ -1,5 +1,7 @@
 # User Analytics V1.0
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 User Analytics is an interactive customer analytics dashboard with a bilingual AI Data Analyst. Upload a CSV, ask questions in English or Chinese, and inspect the underlying tables and charts. The dashboard also supports manual data quality checks, exploratory analysis, and customer segmentation.
 
 ## Product Screenshots
@@ -12,7 +14,7 @@ Review the active dataset, approve fields for model use, and start a conversatio
 
 ### Conversational segmentation
 
-In this example, the Agent ranks candidate cluster counts by silhouette score and fits five clusters using annual income and spending score. You can follow up with “Why did you choose five clusters?” to reuse the saved evaluation, or “Keep the same features but change K to three” to run a new fit with the existing fields.
+In this historical screenshot, the Agent ranks candidate cluster counts by silhouette score and fits five clusters using annual income and spending score. You can follow up with “Why did you choose five clusters?” to reuse the saved evaluation, or “Keep the same features but change K to three” to run a new fit with the existing fields.
 
 ![English conversation showing automatic K selection and the candidate K score table](assets/screenshots/ai-conversation.png)
 
@@ -34,11 +36,11 @@ See the [screenshot index](assets/screenshots/README.md) for the CSV upload scre
 
 | Page | What you can do |
 | --- | --- |
-| AI Data Analyst | Ask questions across multiple turns, approve fields, clarify ambiguous requests, reuse saved results, revise clustering parameters, and inspect tool diagnostics and local charts. |
-| Home / CSV Upload | Upload and preview a CSV, choose whether the first row contains headers, and inspect the detected fields. |
+| AI Analyst | Ask questions across multiple turns, approve fields, clarify ambiguous requests, reuse saved results, revise clustering parameters, and inspect tool diagnostics and local charts. |
+| Overview | Upload and preview a CSV, choose whether the first row contains headers, and inspect the detected fields. |
 | Data Quality | Check missing values, duplicate rows and IQR potential outliers. |
-| EDA | Explore descriptive statistics, distributions and pairwise relationships, including Pearson and Spearman correlation. |
-| Customer Segmentation | Fit K-means, compare candidate K values with silhouette score and inertia, visualize the fit with PCA, and inspect cluster profiles and exploratory statistical tests. |
+| Data Explorer | Explore descriptive statistics, distributions and pairwise relationships, including Pearson and Spearman correlation. |
+| Segmentation | Fit K-means, compare candidate K values with silhouette score and inertia, visualize the fit with PCA, and inspect cluster profiles and exploratory statistical tests. |
 
 The AI Analyst recognizes field names and common aliases in both languages. A reference must resolve uniquely within the approved fields. For segmentation, provide a fixed K or explicitly delegate its selection. When revising a successful fit, the Analyst retains unchanged settings unless you request a new evaluation.
 
@@ -85,14 +87,19 @@ The model may receive your question, recent conversation context, approved field
 
 ## Architecture
 
-```text
-CSV upload → Streamlit session → dataset and approved fields
-Chat → intent and session memory → Agent runtime ↔ DeepSeek
-                                      ↓
-                          execution policy → registered tools
-                                      ↓
-                         local analysis → tables and Plotly charts
-                                      ↘ approved aggregates → response verification
+```mermaid
+flowchart TD
+    CSV["CSV upload or bundled synthetic sample"] --> Session["Streamlit session and approved fields"]
+    Session --> Context["Intent and bounded conversation context"]
+    Chat["English or Chinese question"] --> Context
+    Context --> Runtime["Python Agent Runtime"]
+    Runtime <-->|"OpenAI-compatible Function Calling"| Model["DeepSeek"]
+    Runtime --> Policy["Guardrails: permissions, arguments and budgets"]
+    Policy --> Tools["Six registered tools and local analysis"]
+    Tools -->|"Approved aggregate results"| Runtime
+    Tools -->|"Local results"| Charts["Streamlit tables and Plotly charts"]
+    Runtime --> Verify["Statistical fact verification and fallback"]
+    Verify --> Answer["Answer and execution diagnostics"]
 ```
 
 | Component | Responsibility |
@@ -104,6 +111,18 @@ Chat → intent and session memory → Agent runtime ↔ DeepSeek
 | `agent/tools.py`, `facts.py` and `output_validation.py` | Six allowlisted tools, aggregate-only model payloads, factual checks and deterministic fallback summaries. |
 
 The six tools cover dataset schema, data quality, descriptive statistics, correlation, clustering evaluation, and customer segmentation. The AI analysis tools are limited to 50,000 rows, 100 columns, and two million cells. AI clustering is limited to 2,000 rows, 16 selected fields, and K values from 2 to 10. Correlation and cluster profiles support exploratory interpretation.
+
+## Evaluation and Runtime Efficiency
+
+The runtime compresses recent context, stores tool summaries, and reuses results for explanatory follow-ups. Revising a task preserves unchanged settings, while a new fit uses the updated parameters. Default limits are eight model requests, twelve tool calls, a 15-second request timeout, and a 60-second overall budget. When a numeric claim conflicts with local facts, the runtime allows at most one correction request within budget, then falls back to a deterministic local summary.
+
+| Historical benchmark | Strict passes | Correct tool decisions | Mean latency | Tokens | Estimated cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stage 3, original 10 cases | 6/10 | 9/10 | 2.724 s | 50,455 | ¥0.058112 |
+| Stage 4, same 10 cases | 8/10 | 10/10 | 2.122 s | 39,448 | ¥0.045744 |
+| Stage 4, 10 independent cases | 8/10 | 9/10 | 2.780 s | 56,785 | ¥0.059403 |
+
+On the original synthetic benchmark, average latency fell by about 22.1% and token usage by 21.8%. These are historical results from the specified cases. Open-ended capability-boundary answers still required human review. See the [evaluation report](docs/evaluation.md) for case definitions, numerical checks, follow-up tests, and limitations.
 
 ## Tests and Documentation
 
